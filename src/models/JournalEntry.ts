@@ -48,11 +48,10 @@ const JournalEntrySchema = new Schema<IJournalEntry>(
   { timestamps: true }
 );
 
-JournalEntrySchema.pre('save', function (next) {
+JournalEntrySchema.pre('save', async function () {
   this.totalDebit = this.lines.reduce((sum, l) => sum + l.debit, 0);
   this.totalCredit = this.lines.reduce((sum, l) => sum + l.credit, 0);
   this.isBalanced = Math.abs(this.totalDebit - this.totalCredit) < 0.01;
-  next();
 });
 
 export default mongoose.models.JournalEntry ||
