@@ -13,7 +13,7 @@ const emptyLine = (): Line => ({ accountCode: '', accountName: '', description: 
 export default function NewJournalEntryPage() {
   const router = useRouter();
   const [accounts, setAccounts] = useState<Account[]>([]);
-  const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [date, setDate] = useState('');
   const [reference, setReference] = useState('');
   const [narration, setNarration] = useState('');
   const [lines, setLines] = useState<Line[]>([emptyLine(), emptyLine()]);
@@ -21,6 +21,7 @@ export default function NewJournalEntryPage() {
   const [error, setError] = useState('');
 
   useEffect(() => {
+    setDate(new Date().toISOString().slice(0, 10));
     fetch('/api/accounts?status=Active')
       .then(r => r.json())
       .then(d => setAccounts(d.accounts || []));
