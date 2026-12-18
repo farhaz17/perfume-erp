@@ -17,9 +17,14 @@ export async function POST() {
   try {
     await connectDB();
 
-    // Get primary location
-    const locData = await shopifyFetch<{ locations: ShopifyLocation[] }>('/locations.json');
-    const locationId = String(locData.locations[0]?.id || '');
+    // Get primary location (requires read_locations scope — optional, falls back gracefully)
+    let locationId = '';
+    try {
+      const locData = await shopifyFetch<{ locations: ShopifyLocation[] }>('/locations.json');
+      locationId = String(locData.locations[0]?.id || '');
+    } catch {
+      // read_locations scope not granted — inventory_quantity from product variants still syncs
+    }
 
     // Get all products
     const prodData = await shopifyFetch<{ products: ShopifyProduct[] }>('/products.json?limit=250');
